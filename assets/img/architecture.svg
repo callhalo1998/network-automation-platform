@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 780" width="1440" height="780"
+     role="img" aria-labelledby="arch-title arch-desc"
+     font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title id="arch-title">Platform architecture</title>
+  <desc id="arch-desc">Request flow from the browser through an nginx edge and a Django portal that
+    reverse-proxies backend applications, into the operations app served by ASGI with WebSockets, a
+    Celery worker pool driven by Redis, Postgres for state, and outbound SNMP, SSH and REST
+    collectors reaching the managed network.</desc>
+
+  <defs>
+    <style>
+      .t { fill: #e6edf3; }
+      .m { fill: #8b949e; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .h { font-size: 15px; font-weight: 700; }
+      .s { font-size: 12px; }
+      .xs { font-size: 11px; }
+      .tier { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7c8794"/>
+    </marker>
+    <marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#4c8dff"/>
+    </marker>
+    <marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#3fb950"/>
+    </marker>
+  </defs>
+
+  <rect width="1440" height="780" fill="#0d1117"/>
+
+  <!-- tier bands -->
+  <g opacity=".5">
+    <line x1="0" y1="132" x2="1440" y2="132" stroke="#21262d"/>
+    <line x1="0" y1="292" x2="1440" y2="292" stroke="#21262d"/>
+    <line x1="0" y1="516" x2="1440" y2="516" stroke="#21262d"/>
+    <line x1="0" y1="644" x2="1440" y2="644" stroke="#21262d"/>
+  </g>
+  <g class="m tier">
+    <text x="24" y="60">EDGE</text>
+    <text x="24" y="164">APPLICATION</text>
+    <text x="24" y="324">ASYNC WORK</text>
+    <text x="24" y="548">STATE</text>
+    <text x="24" y="676">NETWORK</text>
+  </g>
+
+  <!-- Browser -->
+  <g>
+    <rect x="180" y="28" width="200" height="72" rx="12" fill="#161b22" stroke="#30363d"/>
+    <text x="280" y="60" text-anchor="middle" class="t h">Browser</text>
+    <text x="280" y="80" text-anchor="middle" class="m xs mono">D3 · Cytoscape · Chart.js</text>
+  </g>
+
+  <!-- nginx -->
+  <g>
+    <rect x="470" y="28" width="200" height="72" rx="12" fill="#161b22" stroke="#4c8dff88"/>
+    <text x="570" y="56" text-anchor="middle" class="t h">nginx</text>
+    <text x="570" y="76" text-anchor="middle" class="m xs mono">TLS · static · auth_request</text>
+  </g>
+
+  <!-- Portal -->
+  <g>
+    <rect x="760" y="28" width="230" height="72" rx="12" fill="#161b22" stroke="#4c8dff88"/>
+    <text x="875" y="52" text-anchor="middle" class="t h">Portal (Django)</text>
+    <text x="875" y="70" text-anchor="middle" class="m xs mono">session · RBAC · multi-tenant</text>
+    <text x="875" y="86" text-anchor="middle" class="m xs mono">reverse-proxies backends</text>
+  </g>
+
+  <text x="1050" y="52" class="m s">One session, many</text>
+  <text x="1050" y="70" class="m s">backend apps mounted</text>
+  <text x="1050" y="88" class="m s mono">/app/&lt;slug&gt;/…</text>
+
+  <path d="M382 64 L466 64" stroke="#7c8794" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M672 64 L756 64" stroke="#4c8dff" stroke-width="2" marker-end="url(#a-blue)"/>
+
+  <!-- Application tier -->
+  <g>
+    <rect x="180" y="186" width="290" height="86" rx="12" fill="#161b22" stroke="#30363d"/>
+    <text x="325" y="214" text-anchor="middle" class="t h">Operations app</text>
+    <text x="325" y="234" text-anchor="middle" class="m xs mono">Django + Channels on ASGI</text>
+    <text x="325" y="252" text-anchor="middle" class="m xs">REST API · token auth · HTML views</text>
+  </g>
+
+  <g>
+    <rect x="516" y="186" width="240" height="86" rx="12" fill="#161b22" stroke="#3fb95088"/>
+    <text x="636" y="214" text-anchor="middle" class="t h">WebSocket hub</text>
+    <text x="636" y="234" text-anchor="middle" class="m xs mono">/ws/task-notifications/</text>
+    <text x="636" y="252" text-anchor="middle" class="m xs">live task + bandwidth push</text>
+  </g>
+
+  <g>
+    <rect x="802" y="186" width="240" height="86" rx="12" fill="#161b22" stroke="#30363d"/>
+    <text x="922" y="214" text-anchor="middle" class="t h">Policy service</text>
+    <text x="922" y="234" text-anchor="middle" class="m xs mono">firewall REST client</text>
+    <text x="922" y="252" text-anchor="middle" class="m xs">topology + packet-path engine</text>
+  </g>
+
+  <g>
+    <rect x="1088" y="186" width="240" height="86" rx="12" fill="#161b22" stroke="#30363d"/>
+    <text x="1208" y="214" text-anchor="middle" class="t h">Flow analytics</text>
+    <text x="1208" y="234" text-anchor="middle" class="m xs mono">NetFlow v9 → Elasticsearch</text>
+    <text x="1208" y="252" text-anchor="middle" class="m xs">dashboards embedded via iframe</text>
+  </g>
+
+  <path d="M875 104 L 875 150 L 325 150 L 325 182" stroke="#4c8dff" stroke-width="2" fill="none" marker-end="url(#a-blue)"/>
+  <path d="M875 104 L 875 150 L 922 150 L 922 182" stroke="#4c8dff" stroke-width="2" fill="none" marker-end="url(#a-blue)"/>
+  <path d="M875 104 L 875 150 L 1208 150 L 1208 182" stroke="#4c8dff" stroke-width="2" fill="none" marker-end="url(#a-blue)"/>
+  <path d="M570 104 L 570 150 L 636 150 L 636 182" stroke="#3fb950" stroke-width="2" fill="none" marker-end="url(#a-green)"/>
+  <text x="596" y="146" class="m xs mono" fill="#3fb950">wss upgrade</text>
+
+  <!-- Async work -->
+  <g>
+    <rect x="180" y="352" width="290" height="130" rx="12" fill="#161b22" stroke="#30363d"/>
+    <text x="325" y="380" text-anchor="middle" class="t h">Celery workers</text>
+    <text x="200" y="406" class="m xs mono">· SNMP poll (parallel pool)</text>
+    <text x="200" y="426" class="m xs mono">· LLDP/CDP topology refresh</text>
+    <text x="200" y="446" class="m xs mono">· template command runs</text>
+    <text x="200" y="466" class="m xs mono">· scheduled config backups</text>
+  </g>
+
+  <g>
+    <rect x="516" y="352" width="240" height="130" rx="12" fill="#161b22" stroke="#30363d"/>
+    <text x="636" y="380" text-anchor="middle" class="t h">Celery beat</text>
+    <text x="636" y="404" text-anchor="middle" class="m xs">cron + interval schedules</text>
+    <text x="636" y="424" text-anchor="middle" class="m xs">defined in the UI, not in code</text>
+    <text x="636" y="452" text-anchor="middle" class="m xs mono">progress → Redis → WS</text>
+  </g>
+
+  <g>
+    <rect x="802" y="352" width="240" height="130" rx="12" fill="#161b22" stroke="#30363d"/>
+    <text x="922" y="380" text-anchor="middle" class="t h">Alert engine</text>
+    <text x="922" y="404" text-anchor="middle" class="m xs">rule match on task results</text>
+    <text x="922" y="424" text-anchor="middle" class="m xs">+ threshold breaches</text>
+    <text x="922" y="452" text-anchor="middle" class="m xs mono">email · webhook</text>
+  </g>
+
+  <g>
+    <rect x="1088" y="352" width="240" height="130" rx="12" fill="#161b22" stroke="#30363d"/>
+    <text x="1208" y="380" text-anchor="middle" class="t h">Session broker</text>
+    <text x="1208" y="404" text-anchor="middle" class="m xs">browser SSH / Telnet</text>
+    <text x="1208" y="424" text-anchor="middle" class="m xs">every keystroke recorded</text>
+    <text x="1208" y="452" text-anchor="middle" class="m xs mono">replayable audit trail</text>
+  </g>
+
+  <path d="M325 276 L 325 348" stroke="#7c8794" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M636 276 L 636 348" stroke="#7c8794" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <path d="M1208 276 L 1208 348" stroke="#7c8794" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+
+  <!-- State -->
+  <g>
+    <rect x="300" y="562" width="240" height="62" rx="12" fill="#161b22" stroke="#d29922aa"/>
+    <text x="420" y="588" text-anchor="middle" class="t h">PostgreSQL</text>
+    <text x="420" y="608" text-anchor="middle" class="m xs">devices · configs · audit · layouts</text>
+  </g>
+  <g>
+    <rect x="600" y="562" width="240" height="62" rx="12" fill="#161b22" stroke="#d29922aa"/>
+    <text x="720" y="588" text-anchor="middle" class="t h">Redis</text>
+    <text x="720" y="608" text-anchor="middle" class="m xs">broker · task progress · channels</text>
+  </g>
+  <g>
+    <rect x="900" y="562" width="240" height="62" rx="12" fill="#161b22" stroke="#d29922aa"/>
+    <text x="1020" y="588" text-anchor="middle" class="t h">Elasticsearch</text>
+    <text x="1020" y="608" text-anchor="middle" class="m xs">flow records · S3 snapshots</text>
+  </g>
+
+  <path d="M325 486 L 325 540 L 418 540 L 418 558" stroke="#7c8794" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M636 486 L 636 540 L 718 540 L 718 558" stroke="#7c8794" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M1208 486 L 1208 540 L 1022 540 L 1022 558" stroke="#7c8794" stroke-width="2" fill="none" marker-end="url(#a)"/>
+
+  <!-- Network tier -->
+  <g>
+    <rect x="180" y="690" width="1148" height="66" rx="12" fill="#161b22" stroke="#30363d" stroke-dasharray="7 5"/>
+    <text x="212" y="716" class="t h">Managed network</text>
+    <text x="212" y="738" class="m xs mono">100+ switches, routers, firewalls, access points · multi-vendor</text>
+
+    <g class="m xs mono">
+      <rect x="640" y="704" width="128" height="30" rx="15" fill="#0d1117" stroke="#30363d"/>
+      <text x="704" y="723" text-anchor="middle" fill="#e6edf3">SNMP v2c/v3</text>
+      <rect x="784" y="704" width="128" height="30" rx="15" fill="#0d1117" stroke="#30363d"/>
+      <text x="848" y="723" text-anchor="middle" fill="#e6edf3">SSH / Telnet</text>
+      <rect x="928" y="704" width="128" height="30" rx="15" fill="#0d1117" stroke="#30363d"/>
+      <text x="992" y="723" text-anchor="middle" fill="#e6edf3">Firewall REST</text>
+      <rect x="1072" y="704" width="128" height="30" rx="15" fill="#0d1117" stroke="#30363d"/>
+      <text x="1136" y="723" text-anchor="middle" fill="#e6edf3">LLDP / CDP</text>
+      <rect x="1216" y="704" width="96" height="30" rx="15" fill="#0d1117" stroke="#30363d"/>
+      <text x="1264" y="723" text-anchor="middle" fill="#e6edf3">NetFlow</text>
+    </g>
+  </g>
+
+  <path d="M325 486 L 325 686" stroke="#3fb950" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#a-green)" opacity=".8"/>
+  <path d="M922 486 L 922 686" stroke="#3fb950" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#a-green)" opacity=".8"/>
+  <path d="M1208 486 L 1208 686" stroke="#3fb950" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#a-green)" opacity=".8"/>
+</svg>

@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Operations Platform — TAMTRAN</title>
+<meta name="description" content="A network operations platform I built from my own experience running ISP and managed-service networks: topology discovery, SNMP monitoring, firewall policy visualisation, config backup and scheduled automation.">
+<meta name="color-scheme" content="dark light">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Network Operations Platform — TAMTRAN">
+<meta property="og:description" content="Built from years of ISP and managed-service work. In use by a team of 30+, and it removed about 10% of our workload.">
+<!-- Link previews (LinkedIn, Slack, Messenger) need an ABSOLUTE url here — a
+     relative path is ignored by every crawler. After your first deploy, replace
+     the two YOUR_SITE_URL values below with your real address, e.g.
+     https://tamtran.github.io/network-platform  (no trailing slash). Until then
+     the page still works; only the preview thumbnail is missing. -->
+<meta property="og:url" content="YOUR_SITE_URL/">
+<meta property="og:image" content="YOUR_SITE_URL/assets/img/screens/topology-main.png">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+  // Set the theme before first paint so there is no flash.
+  try {
+    var t = localStorage.getItem('theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- ══ Navigation ══════════════════════════════════════════════════ -->
+<header class="nav" id="nav">
+  <div class="wrap nav__inner">
+    <a class="brand" href="#top"><span class="brand__text">TAMTRAN</span></a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#story">Why</a>
+      <a href="#overview">Overview</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#features">Features</a>
+      <a href="#engineering">Engineering</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch colour theme">
+      <svg class="i-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="i-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+<span id="top"></span>
+
+<!-- ══ Hero ════════════════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span> Personal project · in daily use at work</span>
+
+    <h1>A network operations platform, built from the jobs I got tired of doing by hand.</h1>
+
+    <p class="hero__lede">
+      I have spent my career on ISP and managed-service networks. Every awkward incident, every
+      hour lost to a stale diagram or an unclear firewall rule, went on a list. This platform is
+      that list, built out: it discovers the topology itself, polls devices over SNMP, traces a
+      packet through a firewall policy set, runs scheduled config jobs and records every command
+      anyone runs. My team uses it now.
+    </p>
+
+    <div class="hero__cta">
+      <a class="btn btn--primary" href="#features">
+        See what it does
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a class="btn" href="#engineering">The hard parts</a>
+      <a class="btn" href="#contact">Contact</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="stat__n">100+</div><div class="stat__l">devices managed with it</div></div>
+      <div class="stat"><div class="stat__n">30+</div><div class="stat__l">engineers on the team using it</div></div>
+      <div class="stat"><div class="stat__n">~10%</div><div class="stat__l">of our workload removed</div></div>
+      <div class="stat"><div class="stat__n">Solo</div><div class="stat__l">designed, built and deployed</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ Story ═══════════════════════════════════════════════════════ -->
+<section class="section section--soft" id="story">
+  <div class="wrap">
+    <div class="section__head reveal">
+      <div class="kicker">Why I built it</div>
+      <h2>It came out of the work, not out of a tutorial</h2>
+    </div>
+
+    <div class="overview">
+      <div class="prose reveal">
+        <p>
+          I work on network operations, first for an ISP and then in managed services. Those two
+          jobs teach you different things. At the ISP you learn scale and what breaks at three in
+          the morning. In managed services you learn that you are responsible for networks you did
+          not design, documented by people who have left.
+        </p>
+        <p>
+          Both jobs gave me the same set of recurring problems. A customer asks why a service is
+          slow and there is no traffic history to look at. Someone needs to know whether one host
+          can reach another and the honest answer takes half an hour of reading firewall rules. A
+          switch is replaced and no diagram is updated, so the next engineer is working from
+          fiction. A config changes and nobody can say what it looked like yesterday.
+        </p>
+        <p>
+          I kept solving these one at a time with scripts, and kept re-solving them. So I decided
+          to build the tool properly, using the specific cases I had lived through as the
+          requirements. Not a general-purpose monitoring product — a tool shaped by the actual work.
+        </p>
+        <p>
+          <strong>It is now used inside my department.</strong> The team is 30+ people, and the
+          routine work it took off us is worth roughly 10% of the team's workload: the topology is
+          current without anyone drawing it, config backups and their diffs are there when
+          something breaks, and firewall questions get answered in a minute instead of an hour.
+        </p>
+      </div>
+
+      <aside class="card reveal">
+        <h3>At a glance</h3>
+        <dl class="deflist">
+          <div><dt>Built by</dt><dd>Me — data model, collectors, front end, deployment</dd></div>
+          <div><dt>Background</dt><dd>ISP operations, then managed services</dd></div>
+          <div><dt>Users</dt><dd>My department, a team of 30+</dd></div>
+          <div><dt>Scale</dt><dd>100+ devices, multi-vendor</dd></div>
+          <div><dt>Impact</dt><dd>~10% of the team's routine workload removed</dd></div>
+          <div><dt>Status</dt><dd>In production, still being worked on</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ══ Overview ════════════════════════════════════════════════════ -->
+<section class="section" id="overview">
+  <div class="wrap">
+    <div class="section__head reveal">
+      <div class="kicker">Overview</div>
+      <h2>One place for work that used to be spread across six</h2>
+    </div>
+
+    <div class="overview">
+      <div class="prose reveal">
+        <p>
+          The starting point was ordinary and painful. Inventory lived in a spreadsheet that was
+          wrong by the time it was saved. Topology was a diagram file nobody had opened in a year.
+          Firewall changes were reviewed by reading policy tables by eye. Config backups were a
+          cron job writing to a share with no diffing, and when something broke at 2am the first
+          twenty minutes went on working out which device had changed.
+        </p>
+        <p>
+          <strong>The platform replaces all of that.</strong> Devices are discovered by scanning
+          subnets and identified over SNMP. Physical topology is derived from LLDP and CDP
+          neighbour tables and drawn as an interactive graph. Interface counters stream into live
+          charts. Command templates run against device groups on a schedule, with every result
+          stored and diffable against the previous run. A separate service pulls the full firewall
+          configuration and answers the question engineers actually ask: can this host reach that
+          host, and which rule decides it?
+        </p>
+        <p>
+          I designed the data model, wrote the collectors, built the front end, containerised it
+          and deployed it behind nginx. It runs against a live production network of over a hundred
+          devices. The sections below are the parts I would want to talk through in an interview.
+        </p>
+      </div>
+
+      <aside class="card reveal">
+        <h3>Built with</h3>
+        <div class="chips">
+          <span class="chip">Python</span><span class="chip">Django</span>
+          <span class="chip">Django Channels</span><span class="chip">Celery</span>
+          <span class="chip">PostgreSQL</span><span class="chip">Redis</span>
+          <span class="chip">D3.js</span><span class="chip">Cytoscape.js</span>
+          <span class="chip">Chart.js</span><span class="chip">Elasticsearch</span>
+          <span class="chip">Docker</span><span class="chip">nginx</span>
+        </div>
+        <p style="margin-top:20px;color:var(--muted);font-size:14px">
+          Devices are reached over SNMP, SSH, Telnet and vendor REST APIs, with NetFlow exported to
+          the flow store.
+        </p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ══ Architecture ════════════════════════════════════════════════ -->
+<section class="section section--soft" id="architecture">
+  <div class="wrap">
+    <div class="section__head reveal">
+      <div class="kicker">Architecture</div>
+      <h2>Slow work never blocks a request</h2>
+      <p>
+        Polling a network takes minutes. An HTTP request has seconds. So every collector runs as a
+        background job, and the browser is told about progress over a WebSocket instead of polling
+        the API.
+      </p>
+    </div>
+
+    <figure class="figure reveal">
+      <img src="assets/img/architecture.svg" alt="Architecture diagram: browser to nginx to a Django portal that reverse-proxies backend applications; the operations app runs on ASGI with a WebSocket hub, a policy service and flow analytics; Celery workers and beat handle SNMP polling, topology refresh, command runs and backups; PostgreSQL, Redis and Elasticsearch hold state; collectors reach devices over SNMP, SSH, firewall REST, LLDP and NetFlow." loading="lazy">
+      <figcaption>Request path and background work. Solid arrows are synchronous, dashed arrows are queued or streamed.</figcaption>
+    </figure>
+
+    <div class="notes">
+      <div class="note reveal">
+        <h4>A portal that owns the session</h4>
+        <p>
+          The edge is a Django portal that holds authentication and tenant context. Other services
+          are registered as proxied mounts and reached under a path prefix, with links and
+          redirects rewritten on the way through. Adding a service means registering it, not
+          building another login.
+        </p>
+      </div>
+      <div class="note reveal">
+        <h4>Jobs, not request threads</h4>
+        <p>
+          SNMP sweeps, topology rebuilds, template runs and backups are queued tasks. Progress is
+          written to Redis and pushed to the browser, so a long poll shows a live percentage rather
+          than a spinner that times out.
+        </p>
+      </div>
+      <div class="note reveal">
+        <h4>The firewall analyser is its own service</h4>
+        <p>
+          That work is CPU-bound graph and rule evaluation with a different release cadence, so it
+          runs separately with its own REST client. It only ever issues GETs. The platform never
+          writes to a firewall.
+        </p>
+      </div>
+      <div class="note reveal">
+        <h4>Two very different data shapes</h4>
+        <p>
+          Device state, config snapshots and the audit trail go in PostgreSQL. Flow records are far
+          too voluminous for that, so they go to Elasticsearch with older indices snapshotted to
+          object storage.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ Features ════════════════════════════════════════════════════ -->
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="section__head reveal">
+      <div class="kicker">What it does</div>
+      <h2>Each piece replaced something we used to do by hand</h2>
+      <p>Click any image to open it full size.</p>
+    </div>
+
+    <div class="features" id="featureGrid">
+
+      <!-- Firewall policy — headline -->
+      <article class="feature feature--wide reveal" data-gallery="firewall">
+        <button class="feature__shot" type="button" data-open="firewall" aria-label="Open firewall policy visualisation image">
+          <img src="assets/img/screens/firewall-policy.png" alt="Firewall policy view: a macro topology canvas of virtual contexts and their interfaces, with a side panel running a packet-path lookup that returns an allowed verdict and lists the matching hops." loading="lazy">
+          <span class="feature__count">1 image</span>
+        </button>
+        <div class="feature__body">
+          <span class="feature__tag">Firewall analysis</span>
+          <h3>Firewall policy visualisation</h3>
+          <p>
+            Hundreds of policies across several virtual contexts cannot be reasoned about in a
+            table. This draws them as a graph: interfaces are the nodes, every policy between two
+            interfaces is collapsed into one weighted edge, and contexts are boundaries. Then it
+            answers the real question. Give it a source, a destination, a protocol and a port, and
+            it traces the packet hop by hop and names the rule that decides it.
+          </p>
+          <ul class="ticks">
+            <li>Interface-centric graph that stays readable at several hundred policies</li>
+            <li>Packet trace: address translation, then routing, then first-match policy, across contexts</li>
+            <li>Handles subnet, range and FQDN addresses, nested address and service groups, port ranges</li>
+            <li>Read-only by construction — every API call is a GET</li>
+          </ul>
+          <button class="feature__link" type="button" data-open="firewall">
+            View screenshot
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </article>
+
+      <!-- Topology -->
+      <article class="feature reveal" data-gallery="topology">
+        <button class="feature__shot" type="button" data-open="topology" aria-label="Open network topology screenshots">
+          <img src="assets/img/screens/topology-main.png" alt="Network topology canvas showing two grouped site zones, each built around a firewall, with switches, access points, hypervisor hosts and dashed tunnel links fanning out to external endpoints." loading="lazy">
+          <span class="feature__count">2 images</span>
+        </button>
+        <div class="feature__body">
+          <span class="feature__tag">Discovery</span>
+          <h3>Topology that keeps itself current</h3>
+          <p>
+            Links are read from LLDP and CDP neighbour tables and drawn as a graph you can drag,
+            pin, filter and snapshot. Nobody has to maintain a diagram file.
+          </p>
+          <ul class="ticks">
+            <li>Neighbour tables resolved into a link graph</li>
+            <li>Saved layouts and snapshots, comparable against each other</li>
+            <li>Click a node for its live SNMP detail</li>
+          </ul>
+          <button class="feature__link" type="button" data-open="topology">View screenshots
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </article>
+
+      <!-- Flow analytics -->
+      <article class="feature reveal" data-gallery="flow">
+        <button class="feature__shot" type="button" data-open="flow" aria-label="Open traffic flow analytics image">
+          <img src="assets/img/screens/network-flow.png" alt="Traffic flow view: a query bar and filters over a sankey diagram of client-to-server conversations by service, with client and server rankings by bytes, packets and flow records down each side." loading="lazy">
+          <span class="feature__count">1 image</span>
+        </button>
+        <div class="feature__body">
+          <span class="feature__tag">Traffic</span>
+          <h3>Traffic flow analytics</h3>
+          <p>
+            Devices export NetFlow to a collector that writes into a flow store, and the dashboards
+            are embedded in the platform. When someone asks why a link was saturated last night,
+            there is now a history to look at.
+          </p>
+          <ul class="ticks">
+            <li>NetFlow collection into an indexed flow store</li>
+            <li>Throughput over time, top talkers, conversations, protocol mix</li>
+            <li>Older indices snapshotted to object storage to keep the hot index small</li>
+            <li>Reached through the platform session, not a second login</li>
+          </ul>
+          <button class="feature__link" type="button" data-open="flow">View screenshot
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </article>
+
+      <!-- Inventory -->
+      <article class="feature reveal" data-gallery="inventory">
+        <button class="feature__shot" type="button" data-open="inventory" aria-label="Open asset inventory screenshots">
+          <img src="assets/img/screens/asset-inventory.png" alt="Inventory dashboard with pie and bar charts breaking devices down by vendor, model and operating system, plus a task performance line chart." loading="lazy">
+          <span class="feature__count">2 images</span>
+        </button>
+        <div class="feature__body">
+          <span class="feature__tag">Inventory</span>
+          <h3>Inventory that comes from the devices</h3>
+          <p>
+            Each device is described by what it reports over SNMP rather than by what someone typed
+            into a spreadsheet: model, OS, uptime, interfaces, VLANs, routes, neighbours.
+          </p>
+          <ul class="ticks">
+            <li>Vendor, model and OS breakdowns that update themselves</li>
+            <li>Per-device interfaces, addresses, hardware, routing and VLAN views</li>
+            <li>Tags that also drive which devices a job targets</li>
+          </ul>
+          <button class="feature__link" type="button" data-open="inventory">View screenshots
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </article>
+
+      <!-- Bandwidth -->
+      <article class="feature reveal" data-gallery="bandwidth">
+        <button class="feature__shot" type="button" data-open="bandwidth" aria-label="Open bandwidth monitoring screenshot">
+          <img src="assets/img/screens/bandwidth-dashboard.png" alt="Real-time bandwidth utilisation chart with download and upload series, current, average and maximum readouts, and a packet rate chart below." loading="lazy">
+          <span class="feature__count">1 image</span>
+        </button>
+        <div class="feature__body">
+          <span class="feature__tag">Monitoring</span>
+          <h3>Live interface bandwidth</h3>
+          <p>
+            Pick an interface and watch it. Counters are polled on a short interval, converted to
+            rates and streamed to the chart, with a packet breakdown underneath.
+          </p>
+          <ul class="ticks">
+            <li>Throughput with current, average and peak</li>
+            <li>Unicast, broadcast, multicast and error rates</li>
+            <li>Counter wrap handled, so a spike is real</li>
+          </ul>
+          <button class="feature__link" type="button" data-open="bandwidth">View screenshot
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </article>
+
+      <!-- Discovery -->
+      <article class="feature reveal" data-gallery="discovery">
+        <button class="feature__shot" type="button" data-open="discovery" aria-label="Open device discovery screenshot">
+          <img src="assets/img/screens/discovery-results.png" alt="Discovered devices table listing scanned addresses with open ports, login result and the SNMP response for each host." loading="lazy">
+          <span class="feature__count">1 image</span>
+        </button>
+        <div class="feature__body">
+          <span class="feature__tag">Discovery</span>
+          <h3>Subnet scanning and onboarding</h3>
+          <p>
+            Point it at a subnet and it sweeps for reachable hosts, fingerprints them over SNMP and
+            offers the ones worth adopting. Nothing joins the network unnoticed.
+          </p>
+          <ul class="ticks">
+            <li>Concurrent sweep with per-host port probing</li>
+            <li>SNMP fingerprint into vendor, model and OS</li>
+            <li>Review, then bulk-adopt into the inventory</li>
+          </ul>
+          <button class="feature__link" type="button" data-open="discovery">View screenshot
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </article>
+
+      <!-- Automation -->
+      <article class="feature reveal" data-gallery="automation">
+        <button class="feature__shot" type="button" data-open="automation" aria-label="Open scheduler screenshot">
+          <img src="assets/img/screens/automation-scheduler.png" alt="Schedule management screen with counters for total, active and recently executed schedules, and a table of recurring jobs with their intervals, last run and status toggles." loading="lazy">
+          <span class="feature__count">1 image</span>
+        </button>
+        <div class="feature__body">
+          <span class="feature__tag">Automation</span>
+          <h3>Command templates on a schedule</h3>
+          <p>
+            Write a template once, target a device group, let it run nightly. Output is captured per
+            device and kept, so a run leaves a record instead of a terminal you closed.
+          </p>
+          <ul class="ticks">
+            <li>Reusable templates with per-vendor variants</li>
+            <li>One-off and recurring schedules, defined in the UI</li>
+            <li>Live per-device progress while a run is in flight</li>
+          </ul>
+          <button class="feature__link" type="button" data-open="automation">View screenshot
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </article>
+
+      <!-- Backup / diff -->
+      <article class="feature reveal" data-gallery="backup">
+        <button class="feature__shot" type="button" data-open="backup" aria-label="Open configuration diff screenshot">
+          <img src="assets/img/screens/backup-diff.png" alt="Side-by-side configuration comparison of two backup runs with a legend for added, removed, modified and unchanged lines." loading="lazy">
+          <span class="feature__count">1 image</span>
+        </button>
+        <div class="feature__body">
+          <span class="feature__tag">Change control</span>
+          <h3>Config backup with real diffs</h3>
+          <p>
+            Configs are pulled on a schedule and versioned. When something breaks, "what changed?"
+            is a side-by-side diff instead of a guess.
+          </p>
+          <ul class="ticks">
+            <li>Scheduled capture per device group</li>
+            <li>Version history with line-level comparison</li>
+            <li>Any two runs comparable, not only consecutive ones</li>
+          </ul>
+          <button class="feature__link" type="button" data-open="backup">View screenshot
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </article>
+
+      <!-- Search -->
+      <article class="feature reveal" data-gallery="search">
+        <button class="feature__shot" type="button" data-open="search" aria-label="Open configuration search screenshot">
+          <img src="assets/img/screens/search-regex.png" alt="Configuration search results page with query controls, regex and case-sensitivity options, and matching configuration excerpts with the matched terms highlighted." loading="lazy">
+          <span class="feature__count">1 image</span>
+        </button>
+        <div class="feature__body">
+          <span class="feature__tag">Compliance</span>
+          <h3>Search every config at once</h3>
+          <p>
+            One regex across every stored configuration. "Which devices still allow telnet" becomes
+            a query and a CSV instead of an afternoon.
+          </p>
+          <ul class="ticks">
+            <li>Full-text and regular-expression matching</li>
+            <li>Grouped by device, matches shown in context</li>
+            <li>CSV export for compliance evidence</li>
+          </ul>
+          <button class="feature__link" type="button" data-open="search">View screenshot
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </article>
+
+      <!-- Alerts -->
+      <article class="feature reveal" data-gallery="alerts">
+        <button class="feature__shot" type="button" data-open="alerts" aria-label="Open alerting screenshot">
+          <img src="assets/img/screens/alerts-rules.png" alt="Alert rule editor with rule name, alert type, active toggle, notification settings including email recipients and a webhook option, and an alert scope section." loading="lazy">
+          <span class="feature__count">1 image</span>
+        </button>
+        <div class="feature__body">
+          <span class="feature__tag">Alerting</span>
+          <h3>Alerts with a scope</h3>
+          <p>
+            Rules watch job outcomes and thresholds, and deliver by email or webhook. Scoping
+            matters: alerts that go to everyone get ignored by everyone.
+          </p>
+          <ul class="ticks">
+            <li>Conditions on execution status and metric thresholds</li>
+            <li>Email and webhook delivery</li>
+            <li>Scoped per schedule or applied across the fleet</li>
+          </ul>
+          <button class="feature__link" type="button" data-open="alerts">View screenshot
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </article>
+
+      <!-- Terminal -->
+      <article class="feature reveal" data-gallery="terminal">
+        <button class="feature__shot" type="button" data-open="terminal" aria-label="Open browser terminal screenshot">
+          <img src="assets/img/screens/live-terminal.png" alt="Browser-based Linux desktop session running alongside the platform's own navigation sidebar, with a floating live-server status control." loading="lazy">
+          <span class="feature__count">1 image</span>
+        </button>
+        <div class="feature__body">
+          <span class="feature__tag">Access</span>
+          <h3>Terminal in the browser</h3>
+          <p>
+            SSH and Telnet to any managed device from the browser, plus a disposable Linux
+            environment with the usual network tooling. No VPN client, no keys scattered on laptops.
+          </p>
+          <ul class="ticks">
+            <li>WebSocket-backed sessions to managed devices</li>
+            <li>Sandboxed Linux environment for ad-hoc checks</li>
+            <li>Credentials resolved server side, never sent to the client</li>
+          </ul>
+          <button class="feature__link" type="button" data-open="terminal">View screenshot
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </article>
+
+      <!-- Audit -->
+      <article class="feature reveal" data-gallery="audit">
+        <button class="feature__shot" type="button" data-open="audit" aria-label="Open session audit screenshot">
+          <img src="assets/img/screens/tracking-audit.png" alt="Terminal session log table listing sessions by user and device with protocol, timestamp, duration, command count and an expandable transcript of the commands executed." loading="lazy">
+          <span class="feature__count">1 image</span>
+        </button>
+        <div class="feature__body">
+          <span class="feature__tag">Audit</span>
+          <h3>Every session recorded</h3>
+          <p>
+            Because access goes through the platform, each session is attributable: who connected,
+            to what, for how long, and which commands they ran.
+          </p>
+          <ul class="ticks">
+            <li>Full command transcript per session</li>
+            <li>Attributed to a real user, not a shared admin login</li>
+            <li>Searchable when reviewing an incident</li>
+          </ul>
+          <button class="feature__link" type="button" data-open="audit">View screenshot
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </article>
+
+      <!-- Device detail -->
+      <article class="feature reveal" data-gallery="devicedetail">
+        <button class="feature__shot" type="button" data-open="devicedetail" aria-label="Open device detail screenshot">
+          <img src="assets/img/screens/topology-snapshot.png" alt="Topology canvas with a selected node, and a device detail panel docked below it showing uptime, device information, connection information, system description and performance gauges." loading="lazy">
+          <span class="feature__count">1 image</span>
+        </button>
+        <div class="feature__body">
+          <span class="feature__tag">Drill-down</span>
+          <h3>Detail without losing the map</h3>
+          <p>
+            Selecting a node opens its full SNMP profile as a split below the graph rather than a
+            modal on top of it, so the topology stays on screen while you read.
+          </p>
+          <ul class="ticks">
+            <li>Interfaces, addresses, hardware, routing, VLANs, neighbours, backups</li>
+            <li>Opens as a split panel, dismissable from the keyboard</li>
+            <li>Straight into a terminal session for that device</li>
+          </ul>
+          <button class="feature__link" type="button" data-open="devicedetail">View screenshot
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </article>
+
+    </div>
+
+    <div class="disclosure reveal">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+      <p>
+        <strong>About these images.</strong> Every image here is a screenshot of the running
+        system. Device names, addresses, MAC addresses, SNMP community strings, user identities,
+        raw configuration text and third-party partner branding have been permanently removed from
+        the image data — destroyed in the pixels, not hidden with CSS. What is left is the real
+        structure of each view.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ Engineering ═════════════════════════════════════════════════ -->
+<section class="section section--soft" id="engineering">
+  <div class="wrap">
+    <div class="section__head reveal">
+      <div class="kicker">Engineering notes</div>
+      <h2>The parts that took real work</h2>
+      <p>Where the obvious approach failed, and what I did instead.</p>
+    </div>
+
+    <div class="dives">
+
+      <article class="dive reveal">
+        <div>
+          <div class="dive__label">01</div>
+          <h3>Tracing a packet through a firewall you cannot simply ask</h3>
+        </div>
+        <div class="dive__grid">
+          <div>
+            <h4>Problem</h4>
+            <p>
+              "Can this host reach that host?" is the question I was asked most often and the one
+              that took longest to answer. It means reading policies in order, resolving address
+              and service groups, checking address translation, then doing the whole thing again in
+              the next virtual context. The firewall has an endpoint that will answer directly,
+              which sounded like the solution, but its response shape moved between releases and
+              parsing it reliably was a losing game.
+            </p>
+          </div>
+          <div>
+            <h4>What I did</h4>
+            <p>
+              I stopped asking the device for a verdict and evaluated the configuration myself. The
+              config endpoints are stable across versions, so the service reads the real config and
+              reproduces the firewall's own order of operations for each context: apply address
+              translation, consult policy routes and then the routing table to find the egress
+              interface, then walk the policies in order matching on source and destination
+              interface, source and destination address, service, schedule and status. If the
+              egress is a link to another context it moves there and repeats, stopping on a deny,
+              on delivery, or on a loop.
+            </p>
+          </div>
+          <div>
+            <h4>Result</h4>
+            <p>
+              A trace that explains itself. Every hop names the context, the interfaces, the route
+              that chose the egress and the exact policy that matched. It handles the object types
+              real configs contain: subnet, range and FQDN addresses, nested address groups,
+              service groups, port ranges, protocol numbers and ICMP. Because it only reads, it is
+              safe to run against production.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="dive reveal">
+        <div>
+          <div class="dive__label">02</div>
+          <h3>Graphs that stop working when they get big</h3>
+        </div>
+        <div class="dive__grid">
+          <div>
+            <h4>Problem</h4>
+            <p>
+              A force-directed graph is fine at fifty nodes. Past a few hundred nodes and as many
+              links it turns into a grey ball that pins a CPU core. I hit the same wall from the
+              other direction on the firewall side, where drawing addresses joined by policies
+              produced something nobody could read.
+            </p>
+          </div>
+          <div>
+            <h4>What I did</h4>
+            <p>
+              Two different answers. For the physical topology: infer hierarchy from device roles so
+              the layout has a spine, let engineers save and restore layouts so they keep their
+              mental map, and give them filtering and neighbour hiding to cut what is drawn. For
+              the firewall view I changed what a node is — interfaces and zones instead of
+              addresses — and collapsed every policy between two interfaces into one edge whose
+              width is the policy count, moving individual rules into searchable tables.
+            </p>
+          </div>
+          <div>
+            <h4>Result</h4>
+            <p>
+              Both views stay usable at production size. The lesson I would repeat: when a
+              visualisation stops working, the fix is usually to change what you are drawing, not
+              to find a faster renderer.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="dive reveal">
+        <div>
+          <div class="dive__label">03</div>
+          <h3>Long jobs that still feel responsive</h3>
+        </div>
+        <div class="dive__grid">
+          <div>
+            <h4>Problem</h4>
+            <p>
+              An SNMP sweep of the fleet takes tens of minutes. Run it inside a request and the
+              gateway times out. Run it in the background with no feedback and the operator cannot
+              tell whether anything is happening, so they start it again, and now two sweeps are
+              running.
+            </p>
+          </div>
+          <div>
+            <h4>What I did</h4>
+            <p>
+              Every collector became a queued task with a parallel worker pool. Tasks write progress
+              to Redis as they go, and a WebSocket consumer pushes updates to the browser, so the
+              client is told what changed instead of asking every few seconds. The UI carries a task
+              tray that survives navigation and reconnects with backoff when the socket drops.
+            </p>
+          </div>
+          <div>
+            <h4>Result</h4>
+            <p>
+              A long poll reports a live percentage and a device count from the first second, on
+              every open page. The duplicate runs stopped once the state was visible.
+            </p>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ Stack ═══════════════════════════════════════════════════════ -->
+<section class="section" id="stack">
+  <div class="wrap">
+    <div class="section__head reveal">
+      <div class="kicker">Stack</div>
+      <h2>What it is built from</h2>
+    </div>
+
+    <div class="stack">
+      <div class="stack__group reveal">
+        <h4>Backend</h4>
+        <ul>
+          <li>Python</li><li>Django + Django REST</li>
+          <li>Django Channels (ASGI)</li><li>Celery + beat</li>
+          <li>PySNMP</li><li>Netmiko / Paramiko</li>
+        </ul>
+      </div>
+      <div class="stack__group reveal">
+        <h4>Frontend</h4>
+        <ul>
+          <li>D3.js force graphs</li><li>Cytoscape.js</li>
+          <li>Chart.js</li><li>WebSockets</li>
+          <li>Tailwind utility CSS</li><li>xterm.js</li>
+        </ul>
+      </div>
+      <div class="stack__group reveal">
+        <h4>Data</h4>
+        <ul>
+          <li>PostgreSQL</li><li>Redis</li>
+          <li>Elasticsearch</li><li>Object-storage snapshots</li>
+          <li>NetFlow collection</li>
+        </ul>
+      </div>
+      <div class="stack__group reveal">
+        <h4>Platform</h4>
+        <ul>
+          <li>Docker and Compose</li><li>nginx</li>
+          <li>uvicorn</li><li>Role-based access control</li>
+          <li>Token-authenticated API</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ Contact ═════════════════════════════════════════════════════ -->
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="kicker">Contact</div>
+    <h2 style="margin-top:12px">Happy to walk through any part of this</h2>
+    <p>
+      The useful conversations are usually about the trade-offs: why the firewall analyser
+      re-implements policy evaluation instead of asking the device, or why the topology view had to
+      change what it draws. Ask me anything.
+    </p>
+    <div class="hero__cta">
+      <a class="btn btn--primary" href="mailto:tamtranminh1998@gmail.com">tamtranminh1998@gmail.com</a>
+      <a class="btn" href="https://vn.linkedin.com/in/t%C3%A2m-tr%E1%BA%A7n-45190b294" rel="noopener" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <p>© <span id="year">2025</span> TAMTRAN</p>
+    <nav aria-label="Footer">
+      <a href="#story">Why</a>
+      <a href="#features">Features</a>
+      <a href="#engineering">Engineering</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</footer>
+</main>
+
+<!-- ══ Lightbox ════════════════════════════════════════════════════ -->
+<div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" hidden>
+  <div class="lb__panel">
+    <div class="lb__head">
+      <h3 id="lbTitle">Screenshots</h3>
+      <span class="lb__counter" id="lbCounter">1 / 1</span>
+      <button class="icon-btn" id="lbClose" type="button" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="lb__stage">
+      <button class="lb__nav lb__nav--prev" id="lbPrev" type="button" aria-label="Previous image">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <img id="lbImage" src="" alt="">
+      <button class="lb__nav lb__nav--next" id="lbNext" type="button" aria-label="Next image">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+    <div class="lb__foot">
+      <p class="lb__caption" id="lbCaption"></p>
+      <div class="lb__thumbs" id="lbThumbs"></div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>
