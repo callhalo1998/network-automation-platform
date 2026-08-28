@@ -7,17 +7,27 @@ public git repo, so a CSS blur would leave the readable original one right-click
 away. Regions are given as fractions of width/height so they survive any
 rescaling of the source.
 
-Two region types:
+Four region types. Choosing the right one matters:
 
+  CROP  cuts the region away. Best when the offending content sits at an edge —
+        nothing is left behind to recover.
+  BLOCK solid fill, sampled from the surrounding background. For logos and
+        wordmarks, which stay recognisable from shape and colour when blurred.
   HARD  downsample 8x, then blur. For discrete blocks of text — hostnames,
-        addresses, community strings, user names, logos. Not reversible.
+        addresses, community strings, user names. Not reversible.
   SOFT  blur only, at a radius that destroys small text but leaves large
         shapes. For whole canvases where the icons and edges are the point
         and the labels are scattered through them.
 
-Usage:  point SRC/DST at your own paths, add an entry to REDACTIONS, run it,
+What must never survive into a published image: device hostnames and internal
+FQDNs, management addresses, MAC addresses, SNMP community strings, user names
+and e-mail addresses, employer or tenant branding, third-party partner brand
+marks, and raw device configuration text.
+
+Usage:  add the source folder to SOURCES, add an entry to REDACTIONS, run it,
         then LOOK AT THE OUTPUT before publishing — never assume a rectangle
-        landed where you meant.
+        landed where you meant. Three of the boxes in this file were wrong on
+        the first pass and left readable text behind.
 
 Requires Pillow:  pip install pillow
 """
